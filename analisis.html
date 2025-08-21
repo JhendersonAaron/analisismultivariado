@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Tabla de Frecuencias, Cuartiles, Deciles y Percentiles</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #e91e63, #f06292);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 2px solid #e9ecef;
+        }
+
+        .input-section h2 {
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .data-input-container {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .data-table-container {
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #dee2e6;
+            overflow: hidden;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            max-height: 300px;
+            overflow-y: auto;
+            display: block;
+        }
+
+        .data-table thead {
+            background: linear-gradient(135deg, #17a2b8, #20c997);
+            color: white;
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        .data-table tbody {
+            display: block;
+            max-height: 250px;
+            overflow-y: auto;
+            width: 100%;
+        }
+
+        .data-table tr {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        .data-table th, .data-table td {
+            padding: 10px;
+            text-align: center;
+            width: 50%;
+        }
+
+        .data-table input {
+            width: 90%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .data-table input:focus {
+            outline: none;
+            border-color: #e91e63;
+            box-shadow: 0 0 0 2px rgba(233, 30, 99, 0.2);
+        }
+
+        .control-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #e91e63, #f06292);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(233, 30, 99, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(233, 30, 99, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #17a2b8, #20c997);
+            box-shadow: 0 4px 15px rgba(23, 162, 184, 0.3);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 6px 20px rgba(23, 162, 184, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107, #ffca28);
+            color: #212529;
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+        }
+
+        .btn-warning:hover {
+            box-shadow: 0 6px 20px rgba(255, 193, 7, 0.4);
+        }
+
+        .results-section {
+            margin-top: 30px;
+        }
+
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .info-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .info-card h3 {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .info-card .value {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            background: white;
+        }
+
+        th {
+            background: linear-gradient(135deg, #e91e63, #f06292);
+            color: white;
+            padding: 15px 10px;
+            text-align: center;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            padding: 12px 10px;
+            text-align: center;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        tr:hover {
+            background-color: #e3f2fd;
+            transition: background-color 0.3s ease;
+        }
+
+        .interval-col { background-color: #ffebee !important; }
+        .freq-col { background-color: #e8f5e8 !important; }
+        .cumul-col { background-color: #fff3e0 !important; }
+
+        .statistics-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+
+        .stat-card h2 {
+            color: #495057;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.5em;
+        }
+
+        .stat-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-left: 5px solid;
+        }
+
+        .quartile-item { border-left-color: #4caf50; }
+        .decile-item { border-left-color: #ff9800; }
+        .percentile-item { border-left-color: #f44336; }
+
+        .stat-item h4 {
+            color: #495057;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .formula {
+            background: #f1f3f4;
+            padding: 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .result {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #e91e63;
+            text-align: center;
+            padding: 8px;
+            background: #fce4ec;
+            border-radius: 4px;
+        }
+
+        .custom-calc-section {
+            background: #e8f5e8;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px solid #4caf50;
+        }
+
+        .calc-input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 15px;
+            align-items: end;
+            margin-bottom: 15px;
+        }
+
+        .calc-input-group label {
+            font-weight: bold;
+            color: #2e7d32;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .calc-input-group input, .calc-input-group select {
+            padding: 10px;
+            border: 2px solid #a5d6a7;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .calc-input-group input:focus, .calc-input-group select:focus {
+            outline: none;
+            border-color: #4caf50;
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+
+        .custom-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .custom-result-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .custom-result-card h4 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+
+        .custom-result-card .value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #e91e63;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ef5350;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .statistics-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .data-input-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .calc-input-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Calculadora Completa de Estadística</h1>
+            <p>Tabla de Frecuencias • Cuartiles (Q₁, Q₂, Q₃) • Deciles (D₁-D₉) • Percentiles (P₁-P₉₉)</p>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <h2>📝 Ingresa los intervalos y frecuencias</h2>
+                <div class="data-input-container">
+                    <div class="data-table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th style="background: #ffcdd2;">Intervalo [Li, Ls[</th>
+                                    <th style="background: #c8e6c9;">Frecuencia (fi)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dataTableBody">
+                                <!-- Se llenará dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="control-buttons">
+                        <button class="btn btn-secondary" onclick="addRows(3)">➕ Agregar 3 filas</button>
+                        <button class="btn btn-secondary" onclick="addRows(5)">➕ Agregar 5 filas</button>
+                        <button class="btn btn-warning" onclick="loadExample()">📋 Cargar ejemplo</button>
+                        <button class="btn btn-warning" onclick="clearData()">🗑️ Limpiar datos</button>
+                        <button class="btn" onclick="generateTable()">🚀 Calcular</button>
+                    </div>
+                </div>
+                <div style="background: #e3f2fd; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                    <strong>💡 Instrucciones:</strong>
+                    <ul style="margin: 10px 0; padding-left: 20px;">
+                        <li>Ingresa cada intervalo como: <code>20,30</code> o <code>20-30</code> (límite inferior y superior)</li>
+                        <li>Ingresa la frecuencia absoluta (fi) para cada intervalo</li>
+                        <li>Los intervalos deben estar ordenados de menor a mayor</li>
+                        <li>Ejemplo: [20,30[ con frecuencia 15</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="results" class="results-section" style="display: none;">
+                <div class="info-cards">
+                    <div class="info-card">
+                        <h3>Total de datos</h3>
+                        <div class="value" id="totalData">0</div>
+                    </div>
+                    <div class="info-card">
+                        <h3>Número de intervalos (k)</h3>
+                        <div class="value" id="numIntervals">0</div>
+                    </div>
+                    <div class="info-card">
+                        <h3>Amplitud (A)</h3>
+                        <div class="value" id="amplitude">0</div>
+                    </div>
+                    <div class="info-card">
+                        <h3>Rango</h3>
+                        <div class="value" id="range">0</div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table id="frequencyTable">
+                        <thead>
+                            <tr>
+                                <th style="background: #ffcdd2;">Valores (Variable)</th>
+                                <th style="background: #c8e6c9;">Frecuencia absoluta (fᵢ)</th>
+                                <th style="background: #ffe0b2;">Frecuencia absoluta acumulada (Fᵢ)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="custom-calc-section">
+                    <h3 style="color: #2e7d32; margin-bottom: 15px;">🔢 Calculadora Personalizada</h3>
+                    <div class="calc-input-group">
+                        <div>
+                            <label>Tipo de cálculo:</label>
+                            <select id="calcType">
+                                <option value="percentile">Percentil (P)</option>
+                                <option value="decile">Decil (D)</option>
+                                <option value="quartile">Cuartil (Q)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Número (k):</label>
+                            <input type="number" id="calcNumber" min="1" placeholder="Ej: 95, 1, 3">
+                        </div>
+                        <button class="btn btn-secondary" onclick="calculateCustom()">Calcular</button>
+                    </div>
+                    <div class="custom-results" id="customResults"></div>
+                </div>
+
+                <div class="statistics-section">
+                    <div class="stat-card">
+                        <h2>📈 Cuartiles</h2>
+                        <div class="stat-grid" id="quartilesGrid">
+                            <!-- Se llenará dinámicamente -->
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <h2>📊 Deciles</h2>
+                        <div class="stat-grid" id="decilesGrid">
+                            <!-- Se llenará dinámicamente -->
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <h2>📉 Percentiles Clave</h2>
+                        <div class="stat-grid" id="percentilesGrid">
+                            <!-- Se llenará dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="errorDiv"></div>
+        </div>
+    </div>
+
+    <script>
+        let globalData = [];
+        let globalIntervals = [];
+        let globalFrequencies = [];
+        let globalCumulativeFreq = [];
+        let globalN = 0;
+
+        // Inicializar tabla de datos
+        function initializeDataTable() {
+            addRows(20);
+        }
+
+        function addRows(count) {
+            const tbody = document.getElementById('dataTableBody');
+            
+            for (let i = 0; i < count; i++) {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td><input type="text" placeholder="Ej: 20,30 o 20-30" style="width: 95%;"></td>
+                    <td><input type="number" min="0" placeholder="Frecuencia" style="width: 95%;"></td>
+                `;
+                tbody.appendChild(row);
+            }
+        }
+
+        function loadExample() {
+            clearData();
+            // Agregar suficientes filas para el ejemplo
+            const tbody = document.getElementById('dataTableBody');
+            tbody.innerHTML = '';
+            
+            const exampleData = [
+                { interval: '20,30', frequency: 20 },
+                { interval: '30,40', frequency: 35 },
+                { interval: '40,50', frequency: 50 },
+                { interval: '50,60', frequency: 49 },
+                { interval: '60,70', frequency: 25 },
+                { interval: '70,80', frequency: 15 },
+                { interval: '80,90', frequency: 6 }
+            ];
+            
+            exampleData.forEach(data => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><input type="text" placeholder="Ej: 20,30 o 20-30" value="${data.interval}" style="width: 95%;"></td>
+                    <td><input type="number" min="0" placeholder="Frecuencia" value="${data.frequency}" style="width: 95%;"></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function clearData() {
+            const inputs = document.querySelectorAll('.data-table input');
+            inputs.forEach(input => input.value = '');
+        }
+
+        function generateTable() {
+            try {
+                document.getElementById('errorDiv').innerHTML = '';
+                
+                // Recopilar datos de la tabla
+                const rows = document.querySelectorAll('#dataTableBody tr');
+                const intervals = [];
+                const frequencies = [];
+                
+                rows.forEach(row => {
+                    const intervalInput = row.children[0].querySelector('input');
+                    const frequencyInput = row.children[1].querySelector('input');
+                    
+                    if (intervalInput.value.trim() !== '' && frequencyInput.value.trim() !== '') {
+                        // Parsear intervalo
+                        const intervalStr = intervalInput.value.trim();
+                        let lower, upper;
+                        
+                        if (intervalStr.includes(',')) {
+                            const parts = intervalStr.split(',');
+                            lower = parseFloat(parts[0].trim());
+                            upper = parseFloat(parts[1].trim());
+                        } else if (intervalStr.includes('-')) {
+                            const parts = intervalStr.split('-');
+                            lower = parseFloat(parts[0].trim());
+                            upper = parseFloat(parts[1].trim());
+                        } else {
+                            throw new Error(`Formato de intervalo inválido: "${intervalStr}". Use formato: 20,30 o 20-30`);
+                        }
+                        
+                        if (isNaN(lower) || isNaN(upper)) {
+                            throw new Error(`Valores no numéricos en el intervalo: "${intervalStr}"`);
+                        }
+                        
+                        if (lower >= upper) {
+                            throw new Error(`El límite inferior debe ser menor que el superior en: "${intervalStr}"`);
+                        }
+                        
+                        const frequency = parseInt(frequencyInput.value.trim());
+                        if (isNaN(frequency) || frequency < 0) {
+                            throw new Error(`Frecuencia inválida: debe ser un número entero positivo`);
+                        }
+                        
+                        intervals.push({
+                            lower: lower,
+                            upper: upper,
+                            midpoint: (lower + upper) / 2
+                        });
+                        
+                        frequencies.push(frequency);
+                    }
+                });
+
+                if (intervals.length === 0) {
+                    throw new Error('Por favor, ingresa al menos un intervalo con su frecuencia.');
+                }
+
+                if (intervals.length < 2) {
+                    throw new Error('Se necesitan al menos 2 intervalos para calcular estadísticas.');
+                }
+
+                // Verificar que los intervalos estén ordenados
+                for (let i = 1; i < intervals.length; i++) {
+                    if (intervals[i].lower < intervals[i-1].upper) {
+                        throw new Error(`Los intervalos deben estar ordenados y no solaparse. Problema entre intervalos ${i} y ${i+1}.`);
+                    }
+                }
+
+                // Calcular estadísticas básicas
+                const n = frequencies.reduce((sum, freq) => sum + freq, 0);
+                const k = intervals.length;
+                const amplitude = intervals[0].upper - intervals[0].lower; // Asumiendo intervalos uniformes
+                const range = intervals[intervals.length - 1].upper - intervals[0].lower;
+
+                globalN = n;
+                globalIntervals = intervals;
+                globalFrequencies = frequencies;
+
+                // Calcular frecuencia acumulada
+                const cumulativeFreq = [];
+                for (let i = 0; i < frequencies.length; i++) {
+                    cumulativeFreq.push(i === 0 ? frequencies[i] : cumulativeFreq[i-1] + frequencies[i]);
+                }
+                globalCumulativeFreq = cumulativeFreq;
+
+                // Actualizar cards de información
+                document.getElementById('totalData').textContent = n;
+                document.getElementById('numIntervals').textContent = k;
+                document.getElementById('amplitude').textContent = amplitude.toFixed(2);
+                document.getElementById('range').textContent = range.toFixed(2);
+
+                // Generar tabla HTML
+                generateTableHTML(intervals, frequencies, cumulativeFreq, n);
+                
+                // Calcular todas las estadísticas
+                calculateAllStatistics(intervals, frequencies, cumulativeFreq, n);
+
+                // Mostrar resultados
+                document.getElementById('results').style.display = 'block';
+
+            } catch (error) {
+                document.getElementById('errorDiv').innerHTML = 
+                    `<div class="error"><strong>Error:</strong> ${error.message}</div>`;
+                document.getElementById('results').style.display = 'none';
+            }
+        }
+
+        function generateTableHTML(intervals, frequencies, cumulativeFreq, total) {
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+
+            for (let i = 0; i < intervals.length; i++) {
+                const row = document.createElement('tr');
+                
+                const intervalText = `[${intervals[i].lower.toFixed(1)}, ${intervals[i].upper.toFixed(1)}${i === intervals.length - 1 ? ']' : '['}`;
+                
+                row.innerHTML = `
+                    <td class="interval-col"><strong>${intervalText}</strong></td>
+                    <td class="freq-col">${frequencies[i]}</td>
+                    <td class="cumul-col">${cumulativeFreq[i]}</td>
+                `;
+                
+                tableBody.appendChild(row);
+            }
+
+            const totalRow = document.createElement('tr');
+            totalRow.innerHTML = `
+                <td class="interval-col"><strong>TOTAL</strong></td>
+                <td class="freq-col"><strong>${total}</strong></td>
+                <td class="cumul-col"><strong>${total}</strong></td>
+            `;
+            totalRow.style.backgroundColor = '#e1f5fe';
+            totalRow.style.fontWeight = 'bold';
+            tableBody.appendChild(totalRow);
+        }
+
+        function calculateStatistic(position, type, number) {
+            // Encontrar el intervalo que contiene la estadística
+            let intervalIndex = 0;
+            for (let i = 0; i < globalCumulativeFreq.length; i++) {
+                if (position <= globalCumulativeFreq[i]) {
+                    intervalIndex = i;
+                    break;
+                }
+            }
+
+            const Li = globalIntervals[intervalIndex].lower;
+            const fi = globalFrequencies[intervalIndex];
+            const Fi_1 = intervalIndex === 0 ? 0 : globalCumulativeFreq[intervalIndex - 1];
+            const A = globalIntervals[intervalIndex].upper - globalIntervals[intervalIndex].lower;
+
+            const result = Li + ((position - Fi_1) / fi) * A;
+
+            return {
+                result: result,
+                formula: `${type}${number} = ${Li.toFixed(1)} + ((${position.toFixed(1)} - ${Fi_1}) / ${fi}) × ${A.toFixed(1)}`,
+                Li: Li,
+                fi: fi,
+                Fi_1: Fi_1,
+                A: A,
+                position: position
+            };
+        }
+
+        function calculateAllStatistics(intervals, frequencies, cumulativeFreq, n) {
+            // Limpiar contenedores
+            document.getElementById('quartilesGrid').innerHTML = '';
+            document.getElementById('decilesGrid').innerHTML = '';
+            document.getElementById('percentilesGrid').innerHTML = '';
+
+            // Calcular cuartiles (Q1, Q2, Q3)
+            for (let i = 1; i <= 3; i++) {
+                const position = (i * n) / 4;
+                const stat = calculateStatistic(position, 'Q', i);
+                
+                const div = document.createElement('div');
+                div.className = 'stat-item quartile-item';
+                div.innerHTML = `
+                    <h4>Q${i} (${i === 2 ? 'Mediana' : i === 1 ? '25%' : '75%'})</h4>
+                    <div class="formula">${stat.formula}</div>
+                    <div class="result">Q${i} = ${stat.result.toFixed(2)}</div>
+                `;
+                document.getElementById('quartilesGrid').appendChild(div);
+            }
+
+            // Calcular deciles seleccionados (D1, D2, D6, D9)
+            const decilesKeys = [1, 2, 6, 9];
+            decilesKeys.forEach(i => {
+                const position = (i * n) / 10;
+                const stat = calculateStatistic(position, 'D', i);
+                
+                const div = document.createElement('div');
+                div.className = 'stat-item decile-item';
+                div.innerHTML = `
+                    <h4>D${i} (${i * 10}%)</h4>
+                    <div class="formula">${stat.formula}</div>
+                    <div class="result">D${i} = ${stat.result.toFixed(2)}</div>
+                `;
+                document.getElementById('decilesGrid').appendChild(div);
+            });
+
+            // Calcular percentiles clave (P22, P66, P95, P99)
+            const percentilesKeys = [22, 66, 95, 99];
+            percentilesKeys.forEach(i => {
+                const position = (i * n) / 100;
+                const stat = calculateStatistic(position, 'P', i);
+                
+                const div = document.createElement('div');
+                div.className = 'stat-item percentile-item';
+                div.innerHTML = `
+                    <h4>P${i} (${i}%)</h4>
+                    <div class="formula">${stat.formula}</div>
+                    <div class="result">P${i} = ${stat.result.toFixed(2)}</div>
+                `;
+                document.getElementById('percentilesGrid').appendChild(div);
+            });
+        }
+
+        function calculateCustom() {
+            if (globalData.length === 0) {
+                alert('Primero debes generar la tabla de frecuencias.');
+                return;
+            }
+
+            const type = document.getElementById('calcType').value;
+            const number = parseInt(document.getElementById('calcNumber').value);
+            
+            if (isNaN(number) || number < 1) {
+                alert('Por favor, ingresa un número válido.');
+                return;
+            }
+
+            let position, maxValue, label, symbol;
+            
+            switch(type) {
+                case 'percentile':
+                    if (number > 99) {
+                        alert('Los percentiles van del 1 al 99.');
+                        return;
+                    }
+                    position = (number * globalN) / 100;
+                    label = `Percentil ${number}`;
+                    symbol = 'P';
+                    break;
+                case 'decile':
+                    if (number > 9) {
+                        alert('Los deciles van del 1 al 9.');
+                        return;
+                    }
+                    position = (number * globalN) / 10;
+                    label = `Decil ${number}`;
+                    symbol = 'D';
+                    break;
+                case 'quartile':
+                    if (number > 3) {
+                        alert('Los cuartiles van del 1 al 3.');
+                        return;
+                    }
+                    position = (number * globalN) / 4;
+                    label = `Cuartil ${number}`;
+                    symbol = 'Q';
+                    break;
+            }
+
+            const stat = calculateStatistic(position, symbol, number);
+            
+            document.getElementById('customResults').innerHTML = `
+                <div class="custom-result-card">
+                    <h4>${label}</h4>
+                    <div class="formula" style="font-size: 0.8em; margin-bottom: 10px;">${stat.formula}</div>
+                    <div class="value">${symbol}${number} = ${stat.result.toFixed(2)}</div>
+                </div>
+            `;
+        }
+
+        // Inicializar al cargar la página
+        window.onload = function() {
+            addRows(7); // Agregar 7 filas iniciales
+        };
+    </script>
+</body>
+</html>
